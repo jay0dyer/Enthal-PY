@@ -157,7 +157,7 @@ def AppendMissingRadicals():
         {"SMILES": "[C][Na]", "HF": -199.5381, "Radical Type": 3},
         {"SMILES": "[Na][C]", "HF": -199.5381, "Radical Type": 3}
     ]
-
+0
     conn = sqlite3.connect("DATA/EnthalpyTables.db")
     cursor = conn.cursor()
     for row in missing_radicals:

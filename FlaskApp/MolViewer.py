@@ -2,20 +2,22 @@ from rdkit.Chem.Draw import rdMolDraw2D
 from rdkit.Chem import rdDepictor
 import matplotlib as mpl
 import matplotlib.colors as colors
+from rdkit import Chem
 
-def DisplayMolA(mol):
+def DisplayMol(mol, res=(1000,1000), DisplayHydrogens=False, SetPreferCoordGen=True):
     mol = mol.EnthalpyMapMol
+    if (not(DisplayHydrogens) and (len(mol.GetBonds())>4)):
+        mol = Chem.RemoveHs(mol)
 
-    rdDepictor.SetPreferCoordGen(True)
+    rdDepictor.SetPreferCoordGen(SetPreferCoordGen)
     rdDepictor.Compute2DCoords(mol)
-    drawer = rdMolDraw2D.MolDraw2DCairo(2000,2000)
+    drawer = rdMolDraw2D.MolDraw2DCairo(res[0],res[1])
     options = drawer.drawOptions()
 
     #visaul settings
     options.clearBackground = True
-    options.bondLineWidth = 5
-    options.highlightBondWidthMultiplier = 3
     options.continuousHighlight = True
+
 
     enthalpies = []
     for bond in mol.GetBonds():

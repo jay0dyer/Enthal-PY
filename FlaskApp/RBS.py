@@ -1,4 +1,4 @@
-from logging import exception
+from flask import Flask
 
 from EnthalpySearch import EnthalpySearch
 from rdkit import Chem
@@ -38,8 +38,11 @@ class EnthalpyMolecule(EnthalpySearch):
             #print("Sreaching for fragments :")
             #for fragment in halfs:
                 #print(Chem.MolToSmiles(fragment))
-
-            Enthalpy = (sum([self.SearchMolEnthalpy(half) for half in halfs]) - self.SearchMolEnthalpy(submol))
+            Enthalpy = 0
+            try:
+                Enthalpy = (sum([self.SearchMolEnthalpy(half) for half in halfs]) - self.SearchMolEnthalpy(submol))
+            except Exception as e:
+                print(e)
             bond.SetDoubleProp("Enthalpy", Enthalpy)
         return EnthalpyMapMol
 
@@ -110,11 +113,12 @@ class EnthalpyMolecule(EnthalpySearch):
 
 
 moleculesmiles = [
-    "CNC1(CCCCC1=O)C2=CC=CC=C2Cl",
+    "C[C@]12CC[C@H]3[C@H]([C@@H]1CC[C@@H]2OC(=O)CC4=CC=C(C=C4)N(CCCl)CCCl)CCC5=C3C=CC(=C5)OC(=O)CC6=CC=C(C=C6)N(CCCl)CCCl",
 ]
 
-s = 0
-for smiles in moleculesmiles:
-    EnthalpyMol = EnthalpyMolecule(smiles)
-    EnthalpyMol.BabyRBS()
-    MolViewer.DisplayMolA(EnthalpyMol)
+if __name__ == "__main__":
+    s = 0
+    for smiles in moleculesmiles:
+        EnthalpyMol = EnthalpyMolecule(smiles)
+        EnthalpyMol.BabyRBS()
+        MolViewer.DisplayMol(EnthalpyMol)
