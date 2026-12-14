@@ -12,7 +12,7 @@ def Start():
     EnthalpyMol = EnthalpyMolecule(Smiles)
     EnthalpyMol.BabyRBS()
     DisplayMol(EnthalpyMol)
-    return render_template("home.html", loadingInfo = "Hello ...")
+    return render_template("Home.html", loadingInfo = "Hello ...")
 
 if(__name__ == "__main__"):
     uncompressDB()

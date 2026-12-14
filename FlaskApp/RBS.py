@@ -1,5 +1,3 @@
-from flask import Flask
-
 from EnthalpySearch import EnthalpySearch
 from rdkit import Chem
 import MolViewer
@@ -11,10 +9,20 @@ class EnthalpyMolecule(EnthalpySearch):
         self.mol = Chem.MolFromSmiles(Smiles)
         Chem.Kekulize(self.mol, clearAromaticFlags=True)
 
-        self.EnthalpyMapMol = self.BabyRBS()
+        #self.EnthalpyMapMol = self.BabyRBS()
 
     def RBS(self):
         pass
+
+    def findSubMol(self, mol, centerBond, size):
+        centerAtom = centerBond.GetBeginAtom()
+        for length in range(0,size):
+            subgraphs = Chem.FindAllSubgraphsOfLengthN(mol, length, useHs=True, rootedAtAtom=centerAtom)
+            smiles = [
+                Chem.MolToSmiles(Chem.PathToSubmol(mol, sg), kekuleSmiles=True)
+                for sg in subgraphs
+            ]
+            print("dfdf", smiles)
 
     def BabyRBS(self): # RBS where the sub mol is allways two atoms
         EnthalpyMapMol = Chem.AddHs(self.mol)
@@ -27,17 +35,12 @@ class EnthalpyMolecule(EnthalpySearch):
             submol.AddAtom(atom1)
             submol.AddAtom(atom2)
 
-            #print("-"*30)
-
             submol.AddBond(0, 1, bondtype)
             Chem.SanitizeMol(submol)
-            #print("Checking bond :",Chem.MolToSmiles(submol))
 
-            bond_idx = self.findBondIdx(submol)
+            bond_idx = self.findBondIdx(submol) # find the mid point of the mol (inculding hydrogen bonds which RDKIT does not)
             submol, halfs = self.FindFragmentsInSub(submol, bond_idx)
-            #print("Sreaching for fragments :")
-            #for fragment in halfs:
-                #print(Chem.MolToSmiles(fragment))
+
             Enthalpy = 0
             try:
                 Enthalpy = (sum([self.SearchMolEnthalpy(half) for half in halfs]) - self.SearchMolEnthalpy(submol))
@@ -52,14 +55,18 @@ class EnthalpyMolecule(EnthalpySearch):
         return bondEnthalpy
 
     def findBondIdx(self, submol):
+
+        # heavy heavy bonds
         bonds_to_break = [bond.GetIdx() for bond in submol.GetBonds()
                           if bond.GetBeginAtom().GetAtomicNum() > 1 and bond.GetEndAtom().GetAtomicNum() > 1]
 
+        # heavy hydrogen bonds
         if not bonds_to_break:
             bonds_to_break = [bond.GetIdx() for bond in submol.GetBonds()
                               if (bond.GetBeginAtom().GetAtomicNum() > 1 and bond.GetEndAtom().GetAtomicNum() == 1) or
                               (bond.GetBeginAtom().GetAtomicNum() == 1 and bond.GetEndAtom().GetAtomicNum() > 1)]
 
+        # hydrogen hydrogen bonds
         if not bonds_to_break:
             bonds_to_break = [bond.GetIdx() for bond in submol.GetBonds()]
 
@@ -120,5 +127,6 @@ if __name__ == "__main__":
     s = 0
     for smiles in moleculesmiles:
         EnthalpyMol = EnthalpyMolecule(smiles)
-        EnthalpyMol.BabyRBS()
-        MolViewer.DisplayMol(EnthalpyMol)
+        #EnthalpyMol.BabyRBS()
+        #MolViewer.DisplayMol(EnthalpyMol)
+        EnthalpyMol.findSubMol(EnthalpyMol.mol,  EnthalpyMol.mol.GetBonds()[5], 2)
