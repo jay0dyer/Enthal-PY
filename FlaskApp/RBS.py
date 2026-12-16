@@ -14,15 +14,15 @@ class EnthalpyMolecule(EnthalpySearch):
     def RBS(self):
         pass
 
-    def findSubMol(self, mol, centerBond, size):
+    def findSubMol(self, centerBond, size):
         centerAtom = centerBond.GetBeginAtom()
-        for length in range(0,size):
-            subgraphs = Chem.FindAllSubgraphsOfLengthN(mol, length, useHs=True, rootedAtAtom=centerAtom)
-            smiles = [
-                Chem.MolToSmiles(Chem.PathToSubmol(mol, sg), kekuleSmiles=True)
-                for sg in subgraphs
-            ]
-            print("dfdf", smiles)
+        centerAtomIDX = centerAtom.GetIdx()
+        subgraphs = Chem.FindAllSubgraphsOfLengthN(self.mol, size, useHs=True, rootedAtAtom=centerAtomIDX)
+        smiles = [
+            Chem.MolToSmiles(Chem.PathToSubmol(self.mol, sg), kekuleSmiles=True)
+            for sg in subgraphs
+        ]
+        print(smiles)
 
     def BabyRBS(self): # RBS where the sub mol is allways two atoms
         EnthalpyMapMol = Chem.AddHs(self.mol)
@@ -120,7 +120,7 @@ class EnthalpyMolecule(EnthalpySearch):
 
 
 moleculesmiles = [
-    "C[C@]12CC[C@H]3[C@H]([C@@H]1CC[C@@H]2OC(=O)CC4=CC=C(C=C4)N(CCCl)CCCl)CCC5=C3C=CC(=C5)OC(=O)CC6=CC=C(C=C6)N(CCCl)CCCl",
+    "c1ccccc1",
 ]
 
 if __name__ == "__main__":
@@ -129,4 +129,5 @@ if __name__ == "__main__":
         EnthalpyMol = EnthalpyMolecule(smiles)
         #EnthalpyMol.BabyRBS()
         #MolViewer.DisplayMol(EnthalpyMol)
-        EnthalpyMol.findSubMol(EnthalpyMol.mol,  EnthalpyMol.mol.GetBonds()[5], 2)
+        bondOfInterst = EnthalpyMol.mol.GetBonds()[0]
+        EnthalpyMol.findSubMol(bondOfInterst, 1)
